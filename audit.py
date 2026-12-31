@@ -70,3 +70,31 @@ def main(directory):
 
 if __name__ == '__main__':
     main(Path(sys.argv[1]) if len(sys.argv)>1 else Path('.'))
+
+
+def comparison(path):
+    """Compute equal-budget summaries from logged secondary outcomes."""
+    def read(scheme, seed):
+        return json.loads((path / f'{scheme}-{seed}.json').read_text())
+    models = {k:[read(k,s) for s in SEEDS] for k in ['rope','alibi','rope_abs']}
+    initial = []
+    for s,a in zip(SEEDS,models['alibi']):
+        e=json.loads((path/f'early-{s}.txt').read_text())
+        assert e['seed']==s and e['data']==a['data_sha256'] and e['init']==a['initial_parameters_sha256']
+        assert (e['val'],e['loss'])==(a['history'][0]['val'],a['history'][0]['loss'])
+        assert abs(sum(e['test']['by_close'])/10-e['test']['token']) < 1e-10
+        initial.append(e['test']['token'])
+    def avg(method,field):
+        tests = [r[field] for r in models[method]]
+        for t in tests:
+            assert abs(sum(t['by_close'])/10-t['token'])<1e-10
+        return statistics.mean(t['token'] for t in tests)
+    assert all(r['best_epoch']==1 for k in ['rope','rope_abs'] for r in models[k])
+    for row,al,ro in [('125 updates',statistics.mean(initial),avg('rope','test')),
+                      ('selected',avg('alibi','test'),avg('rope','test')),
+                      ('2500 updates',avg('alibi','final_test'),avg('rope','final_test'))]:
+        print(f'{row}: ALiBi {al:.5%}, pure RoPE {ro:.5%}, gap {100*(al-ro):.5f} pp')
+
+
+if __name__ == '__main__' and len(sys.argv)==1:
+    comparison(Path('.'))

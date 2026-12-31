@@ -1,0 +1,41 @@
+{
+  "scheme": "rope_abs",
+  "seed": 42,
+  "width": 256,
+  "pattern": "cross_serial",
+  "n_params": 1745920,
+  "best_epoch": 1,
+  "best_val": 1.0,
+  "test": {
+    "token": 0.21555,
+    "teacher_forced_all": 0.0,
+    "by_close": [
+      0.15,
+      0.2655,
+      0.2355,
+      0.14,
+      0.468,
+      0.1735,
+      0.1325,
+      0.1585,
+      0.212,
+      0.22
+    ]
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.5243784093633294,
+      "val": 1.0
+    }
+  ],
+  "initial_parameters_sha256": "57fdf44fdb600a390216d66eb666c45b95b743db73e7cfc312feab8fb7c83efc",
+  "data_sha256": "7b89884da24da1606578c14b16236ee5dcc734023608782606d24166ac297cf0",
+  "best_parameters_sha256": "6a5d004ff71d9e2347ea4324f6e096bfef5a623080174db273e46a69340908f4",
+  "python": "3.12.16",
+  "final_test": null,
+  "torch_version": "2.9.1+cpu",
+  "numpy_version": "2.3.5",
+  "device": "cpu",
+  "threads": 1
+}
